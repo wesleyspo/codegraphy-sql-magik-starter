@@ -1,0 +1,20 @@
+{
+  "files.associations": {
+    "*.pks": "sql",
+    "*.pkb": "sql",
+    "*.prc": "sql",
+    "*.fnc": "sql",
+    "*.trg": "sql",
+    "*.tps": "sql",
+    "*.tpb": "sql",
+    "*.pls": "sql",
+    "*.plb": "sql",
+    "*.magik": "plaintext",
+    "module.def": "plaintext",
+    "product.def": "plaintext",
+    "load_list.txt": "plaintext"
+  },
+  "files.exclude": {
+    "**/.codegraphy/graph.sqlite": true
+  }
+}

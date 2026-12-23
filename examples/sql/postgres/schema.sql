@@ -12,3 +12,17 @@ CREATE TABLE public.account_events (
   event_type TEXT NOT NULL,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+CREATE TABLE public.warehouse_location (
+  loc_id INTEGER PRIMARY KEY,
+  loc_code TEXT,
+  loc_name TEXT
+);
+
+CREATE TABLE public.catalog_item (
+  item_id INTEGER PRIMARY KEY,
+  loc_id INTEGER REFERENCES public.warehouse_location(loc_id),
+  synced BOOLEAN NOT NULL DEFAULT FALSE
+);
+
+CREATE INDEX idx_accounts_active ON public.accounts (active);
