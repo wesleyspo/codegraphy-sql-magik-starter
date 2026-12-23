@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.14.0"
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Setup CodeGraphy plugins
+        run: npm run setup
+
+      - name: Validate workspace
+        run: npm run validate
+
+      - name: Combined clean audit
+        run: npm run audit:all
+
+      - name: JSON audit
+        run: npm run --silent audit:json
+
+      - name: Syntax-error showcase detects anomalies
+        run: |
+          node scripts/audit-workspace.mjs --json --sql examples/syntax-errors --magik examples/syntax-errors > /tmp/syntax-audit.json
+          node --input-type=module -e '
+            import { readFileSync } from "node:fs";
+            const report = JSON.parse(readFileSync("/tmp/syntax-audit.json", "utf8"));
+            const sql = report.files.find((file) => file.filePath.endsWith("oracle_unclosed_begin.pkb"));
+            const magik = report.files.find((file) => file.filePath.endsWith("corrupted_mid_file.magik"));
+            if (!sql || sql.syntaxAnomalies < 1) {
+              throw new Error("SQL syntax-error fixture did not report anomalies");
+            }
+            if (!magik || magik.syntaxAnomalies < 1) {
+              throw new Error("Magik syntax-error fixture did not report anomalies");
+            }
+            if (sql.score >= 80 || magik.score >= 80) {
+              throw new Error("Syntax-error fixtures should lower mapping confidence");
+            }
+          '
+
+      - name: Strict audit fails on syntax-error fixtures
+        run: |
+          if node scripts/audit-workspace.mjs --strict --sql examples/syntax-errors --magik examples/syntax-errors; then
+            echo "strict audit should fail on intentional syntax errors"
+            exit 1
+          fi

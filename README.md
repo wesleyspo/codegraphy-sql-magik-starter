@@ -32,32 +32,24 @@ Then explore the sample graph:
 
 ```bash
 npx codegraphy search hr_pkg
+npx codegraphy search location_desc
 npx codegraphy query examples/sql/oracle/hr_pkg.pkb
 npx codegraphy search poste_eletrico
 npx codegraphy doctor
 ```
 
-### Plugin install until the plugin PRs land on `main`
+## Pinned plugin commits
 
-`package.json` depends on:
+`package.json` and `package-lock.json` pin the hardened `main` commits:
 
 ```json
-"codegraphy-plugin-sql": "github:wesleyspo/codegraphy-plugin-sql",
-"codegraphy-plugin-magik": "github:wesleyspo/codegraphy-plugin-magik"
+"codegraphy-plugin-sql": "github:wesleyspo/codegraphy-plugin-sql#aee26ec038bfcb7671ac2bb107889b334e24d660",
+"codegraphy-plugin-magik": "github:wesleyspo/codegraphy-plugin-magik#c0fa202d29cd814431e0fb63330e8bad2006c574"
 ```
 
-Those GitHub URLs resolve to each plugin's `main` branch. After [SQL PR #1](https://github.com/wesleyspo/codegraphy-plugin-sql/pull/1) and [Magik PR #1](https://github.com/wesleyspo/codegraphy-plugin-magik/pull/1) merge, `npm install` is enough.
+Those resolve to SQL plugin `0.2.0` and Magik plugin `1.2.0`.
 
-Until then, `main` does not contain the plugin packages. Install the open PR heads:
-
-```bash
-npm install @codegraphy-dev/core@5.0.4
-npm install github:wesleyspo/codegraphy-plugin-sql#cursor/codegraphy-plugin-sql-3eaf
-npm install github:wesleyspo/codegraphy-plugin-magik#cursor/codegraphy-plugin-magik-3d95
-npm run setup
-```
-
-GitHub installs currently honor each plugin `package.json#files` list (`dist`, `prompts`, `README.md`, `LICENSE`). The plugin repos do not commit `dist/`, so a plain `npm install` does not leave a runnable plugin. `npm run setup` clones the plugin repositories (using `main` after the PRs merge, otherwise the open PR branches), builds them, copies `dist/` into `node_modules`, then runs the real Core commands:
+GitHub installs currently honor each plugin `package.json#files` list (`dist`, `prompts`, `README.md`, `LICENSE`). The plugin repos do not commit `dist/`, so a plain `npm install` does not leave a runnable plugin until `postinstall` / `npm run setup` builds them. Setup fetches the pinned commits, builds the plugins, copies `dist/` into `node_modules`, restores the audit CLI bins, then runs:
 
 ```bash
 codegraphy plugins link ./node_modules/codegraphy-plugin-sql
@@ -71,8 +63,8 @@ codegraphy plugins enable codegraphy.magik
 ### `package.json`
 
 - `@codegraphy-dev/core@5.0.4`
-- both plugins as GitHub dependencies
-- scripts: `setup`, `graph:index`, `audit:sql`, `audit:magik`, `audit:all`, `validate`
+- both plugins pinned to the hardened GitHub commits
+- scripts listed below
 
 Plugin identity lives on **each plugin package** under `package.json#codegraphy.plugins`:
 
@@ -88,7 +80,7 @@ CodeGraphy does **not** load `codegraphy.config.ts`.
 Workspace activation and options for large trees:
 
 - `maxFiles`: `100000`
-- SQL defaults: dialect `generic` (per-file detection still wins), no single `defaultSchema` so Oracle / T-SQL / PostgreSQL keep their own naming, confidence thresholds `80` / `50`
+- SQL defaults: dialect `generic` (per-file detection still wins), no single `defaultSchema` so Oracle / T-SQL / PostgreSQL keep their own naming, confidence thresholds `80` / `50`, Oracle type extensions `.tps` / `.tpb`
 - Magik defaults: package `user`, `module.def` / `product.def` / `load_list.txt` enabled, confidence thresholds `80` / `55`
 - ignore patterns for generated output, SQL backups, Smallworld `images/`, `*.msf`, `*.mf`
 
@@ -99,7 +91,7 @@ Commit `.codegraphy/settings.json`. Do not commit `.codegraphy/graph.sqlite`.
 ## Point it at your own repository
 
 1. Copy this starter, or copy `.codegraphy/settings.json`, `AGENTS.md`, `CLAUDE.md`, and `.cursor/rules/codegraphy-sql-magik.mdc` into the customer repo.
-2. Put Oracle sources under a tree such as `sql/oracle/` (`.pks`, `.pkb`, `.trg`, `.prc`, `.sql`), T-SQL under `sql/tsql/`, PostgreSQL / Aurora under `sql/postgres/`, and Smallworld modules under `modules/` + `products/`.
+2. Put Oracle sources under a tree such as `sql/oracle/` (`.pks`, `.pkb`, `.tps`, `.tpb`, `.trg`, `.prc`, `.sql`), T-SQL under `sql/tsql/`, PostgreSQL / Aurora under `sql/postgres/`, and Smallworld modules under `modules/` + `products/`.
 3. Adjust plugin options in `.codegraphy/settings.json`:
    - Oracle-only estate: `"defaultDialect": "oracle"`, `"defaultSchema": "HR"`
    - SQL Server: `"defaultDialect": "tsql"`, `"defaultSchema": "dbo"`
@@ -112,22 +104,33 @@ Commit `.codegraphy/settings.json`. Do not commit `.codegraphy/graph.sqlite`.
 npm install
 npm run setup
 npm run graph:index
-npm run audit:sql --   # or: npx codegraphy-plugin-sql-audit /path/to/sql
+npm run audit:all
+npx codegraphy-plugin-sql-audit /path/to/sql
 npx codegraphy-plugin-magik-audit /path/to/smallworld
+node scripts/audit-workspace.mjs --sql /path/to/sql --magik /path/to/smallworld
 ```
 
-`audit:sql` and `audit:magik` default to `examples/`. For a customer tree, call the plugin CLIs with that directory.
+`audit:sql` and `audit:magik` default to `examples/`. For a customer tree, call the plugin CLIs or `scripts/audit-workspace.mjs` with those directories.
 
 ## Sample codebase
 
 | Path | What it demonstrates |
 | --- | --- |
 | `examples/sql/oracle/hr_pkg.pks` / `.pkb` | Package spec/body, internal routines, joins, writes |
+| `examples/sql/oracle/catalog_pkg.pks` / `.pkb` | Overloaded routines with signature IDs |
+| `examples/sql/oracle/geom_t.tps` / `.tpb` | Oracle `TYPE` / `TYPE BODY` (`CONSTRUCTOR` / `MEMBER` / `STATIC` / `MAP` / `ORDER`) |
+| `examples/sql/oracle/item_sales_mv.sql` | Materialized view; `/` division vs standalone `/` terminator |
+| `examples/sql/oracle/master_install.sql` | SQL*Plus `@` / `@@` includes |
+| `examples/sql/oracle/outer_join_report.sql` | Outer-join `(+)` and `CREATE INDEX ... ON` |
 | `examples/sql/oracle/emp_audit.trg` | Trigger on `employees` |
 | `examples/sql/oracle/dyn_rebuild.prc` | `EXECUTE IMMEDIATE` → source fallback |
+| `examples/sql/oracle/open_for_dyn.prc` | `OPEN ... FOR` dynamic SQL |
 | `examples/sql/tsql/` | `[dbo]`, `GO` batches, CTE chain, `EXEC`, `sp_executesql` |
-| `examples/sql/postgres/` | `$$ ... $$`, `PERFORM`, materialized view, `EXECUTE format(...)` |
-| `examples/magik/` | `product.def`, `module.def` `requires`, `load_list.txt`, exemplar, mixin, `_package`, `_pragma`, `##` docs, `?` / `!`, `_private`, `_iter`, `_super`, `_self`, `define_slot_access`, dynamic `perform()` |
+| `examples/sql/postgres/` | `$$ ... $$`, overloads, `PERFORM`, materialized view, `EXECUTE format(...)`, `OPEN ... FOR EXECUTE` |
+| `examples/magik/` | `product.def`, `module.def` `requires`, `load_list.txt`, exemplar, mixin, `define_pseudo_slot`, `_handling`, `_global << _proc`, `_package`, `_pragma`, `##` docs, `?` / `!`, `_private`, `_iter`, `_super`, `_self`, `define_slot_access`, dynamic `perform()` |
+| `examples/syntax-errors/` | One SQL file and one Magik file with intentional syntax errors |
+
+See [`examples/README.md`](examples/README.md) for the full sample map.
 
 ## Mapping confidence
 
@@ -141,9 +144,9 @@ Both plugins attach a deterministic score to every parse:
 | `recommendedStrategy` | `use-graph`, `verify-flagged-in-source`, or `read-source-directly` |
 | `reasons` | Concrete uncertainty factors |
 
-SQL drops confidence for generic dialect fallback, unresolved / dblink references, syntax anomalies, and dynamic SQL. Any dynamic SQL site recommends `read-source-directly`.
+SQL drops confidence for generic dialect fallback, unresolved / dblink references, syntax anomalies, and dynamic SQL. Any dynamic SQL site recommends `read-source-directly`. The hardened parser also recovers after syntax errors and still maps valid surrounding objects.
 
-Magik drops confidence for unmapped definitions, unclosed `_method` blocks, unresolved receivers, low `_pragma` coverage, and `perform()` dispatch.
+Magik drops confidence for unmapped definitions, unclosed blocks, syntax anomalies, unresolved receivers, low `_pragma` coverage, and `perform()` dispatch. Literal `perform(:name)` is mapped. Computed names are not.
 
 Default thresholds:
 
@@ -151,6 +154,15 @@ Default thresholds:
 - Magik: high `>= 80`, medium `>= 55`
 
 Override them with `options.confidenceThresholds` in `.codegraphy/settings.json`.
+
+### Decision matrix for agents
+
+| Condition | Strategy |
+| --- | --- |
+| High confidence, no dynamic SQL / computed `perform()`, no syntax anomalies | Trust the graph and open only the reported line slice |
+| Medium confidence, unresolved refs, dialect fallback, truncated ranges, Magik `perform()` | Inspect the flagged source window |
+| Low confidence, unmatched Magik blocks, or truncated slices after a syntax error | Read the original file |
+| Any dynamic SQL | Read the original file |
 
 ## AI fallback prompt
 
@@ -160,7 +172,7 @@ Override them with `options.confidenceThresholds` in `.codegraphy/settings.json`
 2. Read `confidenceLevel`, `recommendedStrategy`, and `reasons`.
 3. `high` → open only the reported line slice.
 4. `medium` → verify flagged source.
-5. `low`, or any dynamic SQL / computed `perform()` → read the original file.
+5. `low`, syntax anomalies with truncated slices, or any dynamic SQL / computed `perform()` → read the original file.
 
 That keeps agents from loading multi-thousand-line package bodies and Magik modules when the graph already knows the symbol range, while still refusing to trust a static map of runtime-built SQL or Magik.
 
@@ -168,12 +180,40 @@ That keeps agents from loading multi-thousand-line package bodies and Magik modu
 
 | Script | Purpose |
 | --- | --- |
-| `npm run setup` | Build GitHub-installed plugins, link them, enable them in this workspace |
+| `npm run setup` | Build pinned GitHub-installed plugins, restore audit bins, link them, enable them |
 | `npm run graph:index` | `codegraphy index` |
+| `npm run graph:rebuild` | Drop the Graph Cache and reindex |
+| `npm run graph:status` | `codegraphy status` |
+| `npm run graph:doctor` | `codegraphy doctor` |
 | `npm run audit:sql` | Confidence audit of `examples/sql` |
 | `npm run audit:magik` | Confidence audit of `examples/magik` |
-| `npm run audit:all` | Both audits |
-| `npm run validate` | JSON/config checks, audits, and CodeGraphy index/search against `examples/` |
+| `npm run audit:all` | Combined SQL + Magik summary table |
+| `npm run audit:json` | Combined audit as JSON for CI and AI agents (`npm run --silent audit:json` keeps stdout JSON-only) |
+| `npm run audit:strict` | Combined audit; non-zero exit if any file is below the medium threshold or has syntax anomalies |
+| `npm run audit:syntax` | Combined audit of `examples/syntax-errors/` |
+| `npm run validate` | JSON/config checks, clean + syntax-error audits, and CodeGraphy index/search against `examples/` |
+
+## IDE tasks
+
+`.vscode/tasks.json` works in VS Code and Cursor. Run **Tasks: Run Task** and pick:
+
+- CodeGraphy: Index workspace
+- CodeGraphy: Doctor
+- CodeGraphy: Unified SQL+Magik audit
+- CodeGraphy: Validate workspace
+
+`.vscode/settings.json` maps Oracle extensions to SQL and Magik / Smallworld definition files to plaintext.
+
+## CI
+
+`.github/workflows/ci.yml` runs on pushes and pull requests:
+
+1. `npm ci`
+2. `npm run setup`
+3. `npm run validate`
+4. clean combined audit + JSON audit
+5. syntax-error showcase: anomalies detected, confidence lowered, process does not crash
+6. `--strict` against the syntax-error fixtures is expected to fail
 
 ## License
 

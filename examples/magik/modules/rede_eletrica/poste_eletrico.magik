@@ -19,6 +19,17 @@ poste_eletrico.define_shared_variable(:cache_ativos, _unset, :private)
 $
 poste_eletrico.define_slot_access(:id, :readable, :writable)
 $
+## Pseudo slot added after the exemplar is defined.
+poste_eletrico.define_pseudo_slot(:inspection_note,
+    _unset,
+    :public)
+$
+poste_eletrico.define_pseudo_slot(
+    ## Crew label stored as a pseudo slot on the exemplar.
+    :crew_label,
+    :unassigned,
+    :public)
+$
 poste_eletrico.define_property(:tensao, :tensao<<, :public)
 $
 ## Restricted setter used by the asset editor.
@@ -56,5 +67,38 @@ _pragma(classify_level=basic, topic={rede})
 _method poste_eletrico.init()
     _super.init()
     _self.atualizar!()
+_endmethod
+$
+## Load related records, handling expected lookup failures.
+_pragma(classify_level=basic, topic={rede})
+_method poste_eletrico.load_related(store)
+    _handling error
+    _with _proc @handler(cond)
+        _return _unset
+    _endproc
+    _handling warning, error
+    _with _default
+    _protect
+        _lock store
+            store.lookup(_self.id)
+        _endlock
+    _protection
+        store.release()
+    _endprotect
+    _return _self
+_endmethod
+$
+## Apply a status change through locals, inferred types, and assignments.
+_pragma(classify_level=basic, topic={rede})
+_method poste_eletrico.apply_status(a_stream, l_order)
+    _local current << poste_eletrico.init()
+    _local line << a_stream.get_line()
+    current.inspection_note << _self.ativo?
+    _self.tensao << poste_eletrico.tensao_padrao
+    _if current.ativo?
+    _then
+        _self.atualizar!()
+    _endif
+    _return line
 _endmethod
 $

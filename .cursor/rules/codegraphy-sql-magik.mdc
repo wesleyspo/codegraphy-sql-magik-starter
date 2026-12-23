@@ -7,34 +7,59 @@ alwaysApply: true
 
 This workspace indexes Oracle PL/SQL, SQL Server T-SQL, PostgreSQL / Amazon Aurora PL/pgSQL, and GE Smallworld Magik with CodeGraphy.
 
+Pinned plugins: SQL `aee26ec038bfcb7671ac2bb107889b334e24d660`, Magik `c0fa202d29cd814431e0fb63330e8bad2006c574`.
+
 ## Graph first
 
 1. Run `npx codegraphy status`. If needed, `npm run graph:index`.
 2. Use `npx codegraphy search`, `query`, `dependencies`, and `dependents` before opening large source files.
-3. Read mapping confidence from metadata: `confidenceScore`, `confidenceLevel` (`high` | `medium` | `low`), `recommendedStrategy`, and `reasons`.
+3. Read mapping confidence from metadata: `confidenceScore`, `confidenceLevel` (`high` | `medium` | `low`), `recommendedStrategy`, `reasons`, SQL `dynamicSqlCount` / `syntaxAnomalies`, Magik `dynamicDispatchCount` / `unclosedBlocks` / `syntaxAnomalies`.
 4. Open only `range.startLine..range.endLine` when the strategy is `use-graph`.
 
-## Confidence fallback
+## Decision matrix
 
 - `high` → `use-graph`: trust the graph and read the reported slice.
-- `medium` → `verify-flagged-in-source`: inspect flagged lines, unresolved references, and nearby context.
+- `medium` → `verify-flagged-in-source`: inspect flagged lines, unresolved references, truncated ranges, and nearby context.
 - `low` → `read-source-directly`: read the original file.
+- Any dynamic SQL → `read-source-directly`, even if the score still looks acceptable.
+- Magik `dynamicDispatchCount > 0` → inspect each `perform()` site in source. Literal `perform(:name)` is mapped; computed names are not.
+- Syntax anomalies → treat recovered symbols as hints and verify the original file.
 
 Always read the original source when dynamic SQL or dynamic Magik dispatch is present:
 
-- `EXECUTE IMMEDIATE`, `DBMS_SQL`
+- `EXECUTE IMMEDIATE`, `DBMS_SQL`, `OPEN cursor FOR <variable>`
 - `sp_executesql`, `EXEC(@sql)`
-- PostgreSQL `EXECUTE` / `format(...)`
+- PostgreSQL `EXECUTE` / `OPEN ... FOR EXECUTE` / `format(...)`
 - Magik `perform()`, `perform_private()`, `perform_iter()`, `sys!perform` with a computed name
+
+## Hardened mapping facts
+
+SQL:
+
+- Overloaded routines use IDs such as `sql:catalog_pkg.location_desc(number)`.
+- Oracle `TYPE` / `TYPE BODY` include `CONSTRUCTOR` / `MEMBER` / `STATIC` / `MAP` / `ORDER`.
+- Standalone `/` is an Oracle terminator; `/` in an expression is division.
+- SQL*Plus `@` / `@@` includes are `include` edges.
+- Outer-join `(+)` is not a call. `CREATE INDEX ... ON` reads the target object.
+
+Magik:
+
+- `define_pseudo_slot` creates `pseudo_slot` symbols.
+- `_global name << _proc ... _endproc` is a global procedure.
+- `_handling ... _with _proc` / `_with _default` is valid and does not need `_endhandling`.
+- Slot writes use `variant: "assignment"`. Untyped receivers use `var:name` vs `var:chain.*`.
 
 ## Audits
 
 ```bash
 npm run audit:sql
 npm run audit:magik
+npm run audit:all
+npm run audit:json
+npm run audit:strict
 ```
 
-CLI names: `codegraphy-plugin-sql-audit`, `codegraphy-plugin-magik-audit`.
+CLI names: `codegraphy-plugin-sql-audit`, `codegraphy-plugin-magik-audit`. Combined report: `scripts/audit-workspace.mjs`.
 
 ## Config
 

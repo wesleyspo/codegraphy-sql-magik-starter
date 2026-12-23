@@ -1,6 +1,6 @@
 {
   "name": "codegraphy-sql-magik-starter",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Ready-to-use CodeGraphy workspace pre-configured with codegraphy-plugin-sql (Oracle PL/SQL, SQL Server T-SQL, PostgreSQL/Aurora) and codegraphy-plugin-magik (GE Smallworld).",
   "private": true,
   "license": "MIT",
@@ -12,17 +12,21 @@
   "scripts": {
     "setup": "node scripts/setup.mjs",
     "graph:index": "codegraphy index",
+    "graph:rebuild": "node scripts/rebuild-graph.mjs",
     "graph:status": "codegraphy status",
     "graph:doctor": "codegraphy doctor",
-    "audit:sql": "codegraphy-plugin-sql-audit examples/sql",
+    "audit:sql": "node scripts/run-audit.mjs sql examples/sql",
     "audit:magik": "node scripts/run-audit.mjs magik examples/magik",
-    "audit:all": "npm run audit:sql && npm run audit:magik",
+    "audit:all": "node scripts/audit-workspace.mjs",
+    "audit:json": "node scripts/audit-workspace.mjs --json",
+    "audit:strict": "node scripts/audit-workspace.mjs --strict",
+    "audit:syntax": "node scripts/audit-workspace.mjs --sql examples/syntax-errors --magik examples/syntax-errors",
     "validate": "node scripts/validate.mjs",
     "postinstall": "node scripts/setup.mjs --build-only"
   },
   "dependencies": {
     "@codegraphy-dev/core": "5.0.4",
-    "codegraphy-plugin-magik": "github:wesleyspo/codegraphy-plugin-magik",
-    "codegraphy-plugin-sql": "github:wesleyspo/codegraphy-plugin-sql"
+    "codegraphy-plugin-magik": "github:wesleyspo/codegraphy-plugin-magik#c0fa202d29cd814431e0fb63330e8bad2006c574",
+    "codegraphy-plugin-sql": "github:wesleyspo/codegraphy-plugin-sql#aee26ec038bfcb7671ac2bb107889b334e24d660"
   }
 }

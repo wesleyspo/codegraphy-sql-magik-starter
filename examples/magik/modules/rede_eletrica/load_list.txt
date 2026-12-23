@@ -3,3 +3,4 @@ rede_mixin.magik
 poste_eletrico.magik
 alimentador.magik
 despacho.magik
+rede_procedures.magik

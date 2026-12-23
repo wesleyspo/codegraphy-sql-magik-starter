@@ -1,0 +1,65 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "CodeGraphy: Setup plugins",
+      "type": "shell",
+      "command": "npm run setup",
+      "problemMatcher": []
+    },
+    {
+      "label": "CodeGraphy: Index workspace",
+      "type": "shell",
+      "command": "npm run graph:index",
+      "group": "build",
+      "problemMatcher": []
+    },
+    {
+      "label": "CodeGraphy: Rebuild graph",
+      "type": "shell",
+      "command": "npm run graph:rebuild",
+      "problemMatcher": []
+    },
+    {
+      "label": "CodeGraphy: Doctor",
+      "type": "shell",
+      "command": "npm run graph:doctor",
+      "problemMatcher": []
+    },
+    {
+      "label": "CodeGraphy: Unified SQL+Magik audit",
+      "type": "shell",
+      "command": "npm run audit:all",
+      "group": {
+        "kind": "test",
+        "isDefault": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "CodeGraphy: Audit JSON",
+      "type": "shell",
+      "command": "npm run audit:json",
+      "problemMatcher": []
+    },
+    {
+      "label": "CodeGraphy: Strict audit",
+      "type": "shell",
+      "command": "npm run audit:strict",
+      "problemMatcher": []
+    },
+    {
+      "label": "CodeGraphy: Syntax-error showcase",
+      "type": "shell",
+      "command": "npm run audit:syntax",
+      "problemMatcher": []
+    },
+    {
+      "label": "CodeGraphy: Validate workspace",
+      "type": "shell",
+      "command": "npm run validate",
+      "group": "test",
+      "problemMatcher": []
+    }
+  ]
+}

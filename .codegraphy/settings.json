@@ -43,7 +43,9 @@
           ".plb",
           ".prc",
           ".fnc",
-          ".trg"
+          ".trg",
+          ".tps",
+          ".tpb"
         ],
         "confidenceThresholds": {
           "high": 80,
