@@ -1,0 +1,5 @@
+# Magik sources loaded by rede_eletrica, in load order.
+rede_mixin.magik
+poste_eletrico.magik
+alimentador.magik
+despacho.magik

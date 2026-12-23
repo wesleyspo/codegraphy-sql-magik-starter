@@ -1,0 +1,60 @@
+_package user
+$
+_global electric_network << _unset
+$
+## Electric pole exemplar used by the GIS switching model.
+_pragma(classify_level=basic, topic={rede,poste})
+def_slotted_exemplar(:poste_eletrico,
+    {
+        {:id, _unset},
+        {:tensao, 13800},
+        {:sujo, _false},
+        {:conexoes, _unset}
+    },
+    {:rwo_record, :rede_mixin})
+$
+poste_eletrico.define_shared_constant(:tensao_padrao, 13800, :public)
+$
+poste_eletrico.define_shared_variable(:cache_ativos, _unset, :private)
+$
+poste_eletrico.define_slot_access(:id, :readable, :writable)
+$
+poste_eletrico.define_property(:tensao, :tensao<<, :public)
+$
+## Restricted setter used by the asset editor.
+_pragma(classify_level=restricted, topic={rede}, usage={internal})
+_method poste_eletrico.id ^<< val
+    .id << val
+_endmethod
+$
+## True when the pole has a persisted identifier.
+_pragma(classify_level=basic, topic={rede})
+_private _method poste_eletrico.ativo?
+    _return _self.id _isnt _unset
+_endmethod
+$
+## Iterate the recorded connections for this pole.
+_pragma(classify_level=basic, topic={rede})
+_iter _method poste_eletrico.conexoes()
+    _super.init()
+    _self.atualizar!()
+    _return _self.conexoes
+_endmethod
+$
+## Refresh derived state after a geometry or connectivity edit.
+_pragma(classify_level=basic, topic={rede})
+_method poste_eletrico.atualizar!()
+    _self.marcar_sujo!()
+    _if _self.ativo?
+    _then
+        _self.tensao << poste_eletrico.tensao_padrao
+    _endif
+_endmethod
+$
+## Initialise a newly created pole from the parent record.
+_pragma(classify_level=basic, topic={rede})
+_method poste_eletrico.init()
+    _super.init()
+    _self.atualizar!()
+_endmethod
+$

@@ -1,0 +1,18 @@
+_package user
+$
+## Shared electrical-network behaviour mixed into asset exemplars.
+_pragma(classify_level=basic, topic={rede,eletrica})
+def_mixin(:rede_mixin, {:serial_mixin})
+$
+## Mark the asset as dirty so the next network refresh rebuilds it.
+_pragma(classify_level=basic, topic={rede})
+_method rede_mixin.marcar_sujo!()
+    _self.sujo? << _true
+_endmethod
+$
+## Predicate used by maps and switching tools.
+_pragma(classify_level=basic, topic={rede})
+_method rede_mixin.sujo?
+    _return _self.sujo
+_endmethod
+$

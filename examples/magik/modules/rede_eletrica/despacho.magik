@@ -1,0 +1,27 @@
+_package user
+$
+## Runtime dispatcher used by switching scripts.
+## Literal perform(:atualizar!) is mapped; a computed name is not.
+_pragma(classify_level=restricted, topic={rede,despacho}, usage={internal})
+def_slotted_exemplar(:despacho_rede, {}, {:rwo_record})
+$
+## Invoke a known refresh message, then caller-supplied message names.
+## The computed perform() sites are the confidence-fallback example.
+_pragma(classify_level=restricted, topic={rede})
+_method despacho_rede.executar!(alvo, mensagem, secundaria, terciaria, quaternaria)
+    alvo.perform(:atualizar!)
+    alvo.perform(mensagem)
+    alvo.perform(secundaria)
+    alvo.perform_private(terciaria)
+    alvo.perform_iter(quaternaria)
+    sys!perform(mensagem)
+    _return alvo
+_endmethod
+$
+## Convenience wrapper that always refreshes a pole.
+_pragma(classify_level=basic, topic={rede})
+_method despacho_rede.atualizar_poste!(poste)
+    _self.executar!(poste, :atualizar!, :atualizar!, :atualizar!, :conexoes)
+    poste.atualizar!()
+_endmethod
+$
