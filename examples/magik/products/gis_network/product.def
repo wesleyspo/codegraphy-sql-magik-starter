@@ -1,0 +1,9 @@
+# GIS network product that loads the electrical Smallworld modules.
+gis_network 1
+description
+    Electrical GIS product used by the CodeGraphy Magik starter
+modules
+    sw_core
+    rede_comum
+    rede_eletrica
+end

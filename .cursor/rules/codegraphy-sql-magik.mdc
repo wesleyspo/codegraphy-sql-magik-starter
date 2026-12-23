@@ -1,0 +1,43 @@
+---
+description: Graph-first CodeGraphy protocol for SQL and GE Smallworld Magik, with mapping-confidence fallback
+alwaysApply: true
+---
+
+# CodeGraphy SQL + Magik
+
+This workspace indexes Oracle PL/SQL, SQL Server T-SQL, PostgreSQL / Amazon Aurora PL/pgSQL, and GE Smallworld Magik with CodeGraphy.
+
+## Graph first
+
+1. Run `npx codegraphy status`. If needed, `npm run graph:index`.
+2. Use `npx codegraphy search`, `query`, `dependencies`, and `dependents` before opening large source files.
+3. Read mapping confidence from metadata: `confidenceScore`, `confidenceLevel` (`high` | `medium` | `low`), `recommendedStrategy`, and `reasons`.
+4. Open only `range.startLine..range.endLine` when the strategy is `use-graph`.
+
+## Confidence fallback
+
+- `high` → `use-graph`: trust the graph and read the reported slice.
+- `medium` → `verify-flagged-in-source`: inspect flagged lines, unresolved references, and nearby context.
+- `low` → `read-source-directly`: read the original file.
+
+Always read the original source when dynamic SQL or dynamic Magik dispatch is present:
+
+- `EXECUTE IMMEDIATE`, `DBMS_SQL`
+- `sp_executesql`, `EXEC(@sql)`
+- PostgreSQL `EXECUTE` / `format(...)`
+- Magik `perform()`, `perform_private()`, `perform_iter()`, `sys!perform` with a computed name
+
+## Audits
+
+```bash
+npm run audit:sql
+npm run audit:magik
+```
+
+CLI names: `codegraphy-plugin-sql-audit`, `codegraphy-plugin-magik-audit`.
+
+## Config
+
+- Plugin packages declare `package.json#codegraphy.plugins`.
+- This workspace stores activation and options in `.codegraphy/settings.json`.
+- Do not create or look for `codegraphy.config.ts`.

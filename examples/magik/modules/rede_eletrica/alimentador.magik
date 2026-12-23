@@ -1,0 +1,25 @@
+_package user
+$
+## Feeder exemplar that owns a collection of poles.
+_pragma(classify_level=basic, topic={rede,alimentador})
+def_slotted_exemplar(:alimentador,
+    {
+        {:id, _unset},
+        {:postes, _unset}
+    },
+    {:rwo_record, :rede_mixin})
+$
+## Rebuild every pole currently attached to the feeder.
+_pragma(classify_level=basic, topic={rede})
+_method alimentador.rebuild()
+    _super(rwo_record).init()
+    _self.marcar_sujo!()
+    electric_network.refresh()
+_endmethod
+$
+## True when the feeder still has at least one active pole.
+_pragma(classify_level=basic, topic={rede})
+_method alimentador.ativo?
+    _return _self.id _isnt _unset
+_endmethod
+$

@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "maxFiles": 100000,
+  "include": [
+    "**/*"
+  ],
+  "respectGitignore": true,
+  "filterPatterns": [
+    "**/generated/**",
+    "**/dist/**",
+    "**/build/**",
+    "**/coverage/**",
+    "**/*.sql.bak",
+    "**/*.sql~",
+    "**/images/**",
+    "**/*.msf",
+    "**/*.mf",
+    "**/*.png",
+    "**/*.jpg",
+    "**/*.jpeg",
+    "**/*.gif",
+    "**/*.zip",
+    "**/*.jar"
+  ],
+  "disabledCustomFilterPatterns": [],
+  "nodeVisibility": {},
+  "edgeVisibility": {},
+  "plugins": [
+    {
+      "id": "codegraphy.markdown",
+      "activation": "disabled"
+    },
+    {
+      "id": "codegraphy.sql",
+      "activation": "enabled",
+      "options": {
+        "defaultDialect": "generic",
+        "extensions": [
+          ".sql",
+          ".pks",
+          ".pkb",
+          ".pls",
+          ".plb",
+          ".prc",
+          ".fnc",
+          ".trg"
+        ],
+        "confidenceThresholds": {
+          "high": 80,
+          "medium": 50
+        }
+      }
+    },
+    {
+      "id": "codegraphy.magik",
+      "activation": "enabled",
+      "options": {
+        "defaultPackage": "user",
+        "includeModuleDef": true,
+        "includeLoadList": true,
+        "extensions": [
+          ".magik",
+          ".def",
+          ".txt"
+        ],
+        "confidenceThresholds": {
+          "high": 80,
+          "medium": 55
+        }
+      }
+    }
+  ],
+  "interfaces": [],
+  "pluginData": {}
+}

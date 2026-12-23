@@ -1,0 +1,11 @@
+# Electrical network module for poles, feeders, and switching.
+rede_eletrica 1
+description
+    GE Smallworld electrical network module
+language
+    magik
+requires
+    sw_core
+    sw_geometry
+    rede_comum
+end

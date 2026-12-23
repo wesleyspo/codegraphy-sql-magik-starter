@@ -1,0 +1,28 @@
+{
+  "name": "codegraphy-sql-magik-starter",
+  "version": "1.0.0",
+  "description": "Ready-to-use CodeGraphy workspace pre-configured with codegraphy-plugin-sql (Oracle PL/SQL, SQL Server T-SQL, PostgreSQL/Aurora) and codegraphy-plugin-magik (GE Smallworld).",
+  "private": true,
+  "license": "MIT",
+  "author": "Wesley Silva de Oliveira",
+  "type": "module",
+  "engines": {
+    "node": "^22.14.0 || >=23.6.0"
+  },
+  "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "graph:index": "codegraphy index",
+    "graph:status": "codegraphy status",
+    "graph:doctor": "codegraphy doctor",
+    "audit:sql": "codegraphy-plugin-sql-audit examples/sql",
+    "audit:magik": "node scripts/run-audit.mjs magik examples/magik",
+    "audit:all": "npm run audit:sql && npm run audit:magik",
+    "validate": "node scripts/validate.mjs",
+    "postinstall": "node scripts/setup.mjs --build-only"
+  },
+  "dependencies": {
+    "@codegraphy-dev/core": "5.0.4",
+    "codegraphy-plugin-magik": "github:wesleyspo/codegraphy-plugin-magik",
+    "codegraphy-plugin-sql": "github:wesleyspo/codegraphy-plugin-sql"
+  }
+}

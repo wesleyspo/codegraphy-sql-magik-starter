@@ -1,0 +1,9 @@
+# Shared network helpers reused by electrical modules.
+rede_comum 1
+description
+    Common Smallworld network utilities
+language
+    magik
+requires
+    sw_core
+end
