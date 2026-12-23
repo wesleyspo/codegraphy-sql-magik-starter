@@ -15,4 +15,4 @@ Clean enterprise patterns live under `sql/` and `magik/`. Intentionally broken f
 | `sql/tsql/` | `[dbo]`, `GO` batches, CTE chain, `sp_executesql` |
 | `sql/postgres/` | `$$ ... $$`, overloads, `EXECUTE format(...)`, `OPEN ... FOR EXECUTE` |
 | `magik/` | `product.def`, `module.def`, `load_list.txt`, `define_pseudo_slot`, `_handling`, `_global << _proc`, `perform()` |
-| `syntax-errors/` | One SQL file and one Magik file with intentional syntax errors |
+| `syntax-errors/` | Intentional SQL and Magik syntax errors used by diagnose, preview, and recovery tests |

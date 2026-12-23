@@ -1,0 +1,4 @@
+local_mod 1
+requires
+    missing_local_mod
+end

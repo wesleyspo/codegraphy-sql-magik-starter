@@ -1,0 +1,8 @@
+repair_mod 1
+description
+    Repairable module definition
+language
+    magik
+requires
+    sw_core
+end

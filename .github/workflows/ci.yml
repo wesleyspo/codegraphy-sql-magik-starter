@@ -26,6 +26,9 @@ jobs:
       - name: Validate workspace
         run: npm run validate
 
+      - name: Automated tests
+        run: npm test
+
       - name: Combined clean audit
         run: npm run audit:all
 

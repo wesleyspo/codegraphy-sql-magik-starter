@@ -1,0 +1,6 @@
+repair_mod 1
+requires
+    sw_core
+    sw_core
+    sw_geometry
+end

@@ -52,6 +52,10 @@ npm run audit:all
 npm run audit:json
 npm run audit:strict
 npm run audit:syntax
+npm run verify:tree
+npm run diagnose
+npm run diagnose:preview
+npm test
 ```
 
 Use the audit output to decide which example or customer files need a source fallback before answering. `examples/syntax-errors/` is supposed to lower confidence.

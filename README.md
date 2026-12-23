@@ -128,7 +128,7 @@ node scripts/audit-workspace.mjs --sql /path/to/sql --magik /path/to/smallworld
 | `examples/sql/tsql/` | `[dbo]`, `GO` batches, CTE chain, `EXEC`, `sp_executesql` |
 | `examples/sql/postgres/` | `$$ ... $$`, overloads, `PERFORM`, materialized view, `EXECUTE format(...)`, `OPEN ... FOR EXECUTE` |
 | `examples/magik/` | `product.def`, `module.def` `requires`, `load_list.txt`, exemplar, mixin, `define_pseudo_slot`, `_handling`, `_global << _proc`, `_package`, `_pragma`, `##` docs, `?` / `!`, `_private`, `_iter`, `_super`, `_self`, `define_slot_access`, dynamic `perform()` |
-| `examples/syntax-errors/` | One SQL file and one Magik file with intentional syntax errors |
+| `examples/syntax-errors/` | Intentional SQL and Magik syntax errors, including repairable and manual-review cases |
 
 See [`examples/README.md`](examples/README.md) for the full sample map.
 
@@ -191,7 +191,12 @@ That keeps agents from loading multi-thousand-line package bodies and Magik modu
 | `npm run audit:json` | Combined audit as JSON for CI and AI agents (`npm run --silent audit:json` keeps stdout JSON-only) |
 | `npm run audit:strict` | Combined audit; non-zero exit if any file is below the medium threshold or has syntax anomalies |
 | `npm run audit:syntax` | Combined audit of `examples/syntax-errors/` |
-| `npm run validate` | JSON/config checks, clean + syntax-error audits, and CodeGraphy index/search against `examples/` |
+| `npm run validate` | JSON/config checks, `graph:index`, `graph:doctor`, `audit:strict`, `verify:tree`, and `npm test` |
+| `npm run verify:tree` | Build and print the SQL + Magik source tree with confidence scores |
+| `npm run verify:tree:json` | Same verification as JSON (`npm run --silent verify:tree:json` keeps stdout JSON-only) |
+| `npm run diagnose` | Line-numbered syntax diagnostics for `examples/syntax-errors/` |
+| `npm run diagnose:preview` | Safe auto-fix preview with unified diffs and before/after confidence |
+| `npm test` | Automated source-tree, error-handling, auto-fix, and scale tests |
 
 ## IDE tasks
 
@@ -201,6 +206,9 @@ That keeps agents from loading multi-thousand-line package bodies and Magik modu
 - CodeGraphy: Doctor
 - CodeGraphy: Unified SQL+Magik audit
 - CodeGraphy: Validate workspace
+- CodeGraphy: Source Tree Verification
+- CodeGraphy: Error Diagnostics & Fix Preview
+- CodeGraphy: Automated Tests
 
 `.vscode/settings.json` maps Oracle extensions to SQL and Magik / Smallworld definition files to plaintext.
 
@@ -211,9 +219,26 @@ That keeps agents from loading multi-thousand-line package bodies and Magik modu
 1. `npm ci`
 2. `npm run setup`
 3. `npm run validate`
-4. clean combined audit + JSON audit
-5. syntax-error showcase: anomalies detected, confidence lowered, process does not crash
-6. `--strict` against the syntax-error fixtures is expected to fail
+4. `npm test`
+5. clean combined audit + JSON audit
+6. syntax-error showcase: anomalies detected, confidence lowered, process does not crash
+7. `--strict` against the syntax-error fixtures is expected to fail
+
+## Source tree, diagnostics, and auto-fix
+
+```bash
+npm run verify:tree
+npm run verify:tree:json
+node scripts/verify-source-tree.mjs --markdown --target examples
+node scripts/verify-source-tree.mjs --strict --target examples/sql
+npm run diagnose
+npm run diagnose:preview
+node scripts/diagnose-and-fix.mjs --apply-fixes --out /tmp/repaired examples/syntax-errors
+```
+
+`verify-source-tree.mjs` uses the installed SQL and Magik plugins plus the real CodeGraphy index. It checks line ranges, duplicate symbol IDs, Magik `requires` / cycles, SQL*Plus includes, orphan files, and low-confidence maps. `--strict` fails on broken graph invariants or unexplained low confidence in clean directories.
+
+`diagnose-and-fix.mjs --fix-preview` never writes source files. It repairs deterministic defects in a temp workspace, reprints before/after scores, and re-runs the plugins. `--apply-fixes --out <dir>` writes a repaired copy. `--in-place` is accepted only when requested explicitly. Ambiguous corruption stays `manual-review-required`.
 
 ## License
 

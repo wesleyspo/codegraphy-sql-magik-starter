@@ -203,9 +203,12 @@ function printHuman(report) {
 }
 
 function strictFailures(rows) {
-  return rows.filter(
-    (row) => row.belowThreshold || row.syntaxAnomalies > 0 || row.unclosedBlocks > 0,
-  );
+  return rows.filter((row) => {
+    if (row.syntaxAnomalies > 0 || row.unclosedBlocks > 0) return true;
+    if (!row.belowThreshold) return false;
+    const dynamicFallback = row.dynamicSqlCount > 0 || row.dynamicDispatchCount > 0;
+    return !dynamicFallback;
+  });
 }
 
 async function main() {

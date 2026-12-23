@@ -1,0 +1,5 @@
+CREATE OR REPLACE PROCEDURE touch_item IS
+BEGIN
+  NULL;
+END touch_item;
+/

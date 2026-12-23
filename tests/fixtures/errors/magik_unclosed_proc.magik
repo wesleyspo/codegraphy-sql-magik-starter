@@ -1,0 +1,5 @@
+_package user
+$
+_global rebuild_index << _proc()
+    >> 1
+$

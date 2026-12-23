@@ -1,0 +1,3 @@
+CREATE OR REPLACE PROCEDURE sync_emp IS
+BEGIN
+  UPDATE employees SET synced = 1;

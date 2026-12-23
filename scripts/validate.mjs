@@ -56,6 +56,12 @@ const requiredFiles = [
   ".cursor/rules/codegraphy-sql-magik.mdc",
   "scripts/audit-workspace.mjs",
   "scripts/rebuild-graph.mjs",
+  "scripts/verify-source-tree.mjs",
+  "scripts/diagnose-and-fix.mjs",
+  "tests/source-tree.test.mjs",
+  "tests/error-handling.test.mjs",
+  "tests/autofix-recovery.test.mjs",
+  "tests/scale-benchmark.test.mjs",
   "examples/sql/oracle/hr_pkg.pks",
   "examples/sql/oracle/hr_pkg.pkb",
   "examples/sql/oracle/emp_audit.trg",
@@ -112,6 +118,11 @@ if (pkg) {
     "audit:all",
     "audit:json",
     "audit:strict",
+    "test",
+    "verify:tree",
+    "verify:tree:json",
+    "diagnose",
+    "diagnose:preview",
     "validate",
   ]) {
     check(typeof pkg.scripts?.[script] === "string", `package.json missing script ${script}`);
@@ -278,6 +289,31 @@ if (existsSync(codegraphyBin)) {
     );
   }
 }
+
+const index = run("npx", ["codegraphy", "index"]);
+process.stdout.write(index.stdout ?? "");
+process.stderr.write(index.stderr ?? "");
+check(index.status === 0, `codegraphy index exited ${index.status}`);
+
+const doctor = run("npx", ["codegraphy", "doctor"]);
+process.stdout.write(doctor.stdout ?? "");
+process.stderr.write(doctor.stderr ?? "");
+check(doctor.status === 0, `codegraphy doctor exited ${doctor.status}`);
+
+const strict = runNode("scripts/audit-workspace.mjs", ["--strict"]);
+process.stdout.write(strict.stdout ?? "");
+process.stderr.write(strict.stderr ?? "");
+check(strict.status === 0, `audit:strict exited ${strict.status}`);
+
+const tree = runNode("scripts/verify-source-tree.mjs", ["--tree", "--target", "examples"]);
+process.stdout.write(tree.stdout ?? "");
+process.stderr.write(tree.stderr ?? "");
+check(tree.status === 0, `verify:tree exited ${tree.status}`);
+
+const tests = run("npm", ["test"]);
+process.stdout.write(tests.stdout ?? "");
+process.stderr.write(tests.stderr ?? "");
+check(tests.status === 0, `npm test exited ${tests.status}`);
 
 if (failures.length > 0) {
   process.stderr.write(`Validation failed:\n${failures.map((item) => `- ${item}`).join("\n")}\n`);

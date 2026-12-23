@@ -1,0 +1,7 @@
+_package user
+$
+_pragma(classify_level=basic, topic={repair})
+_global rebuild_index << _proc()
+    >> 1
+_endproc
+$
