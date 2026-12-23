@@ -1,0 +1,4 @@
+_package user
+_method crew.ok()
+    _return _self
+_endmethod

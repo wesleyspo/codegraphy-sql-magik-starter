@@ -1,0 +1,13 @@
+_package user
+$
+_method survey_crew.before()
+    _self.ok()
+_endmethod
+$
+_endloop
+survey_crew.define_shared_constant(
+$
+_method survey_crew.ok()
+    _return _self
+_endmethod
+$

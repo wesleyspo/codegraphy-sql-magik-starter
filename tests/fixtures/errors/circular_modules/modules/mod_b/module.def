@@ -1,0 +1,4 @@
+mod_b 1
+requires
+    mod_a
+end

@@ -21,6 +21,11 @@
     "audit:json": "node scripts/audit-workspace.mjs --json",
     "audit:strict": "node scripts/audit-workspace.mjs --strict",
     "audit:syntax": "node scripts/audit-workspace.mjs --sql examples/syntax-errors --magik examples/syntax-errors",
+    "test": "node --test tests/*.test.mjs",
+    "verify:tree": "node scripts/verify-source-tree.mjs --tree --target examples",
+    "verify:tree:json": "node scripts/verify-source-tree.mjs --json --target examples",
+    "diagnose": "node scripts/diagnose-and-fix.mjs examples/syntax-errors",
+    "diagnose:preview": "node scripts/diagnose-and-fix.mjs --fix-preview examples/syntax-errors",
     "validate": "node scripts/validate.mjs",
     "postinstall": "node scripts/setup.mjs --build-only"
   },

@@ -1,0 +1,7 @@
+repair_mod 1
+description
+    Missing end terminator
+language
+    magik
+requires
+    sw_core

@@ -57,6 +57,9 @@ npm run audit:magik
 npm run audit:all
 npm run audit:json
 npm run audit:strict
+npm run verify:tree
+npm run diagnose:preview
+npm test
 ```
 
 CLI names: `codegraphy-plugin-sql-audit`, `codegraphy-plugin-magik-audit`. Combined report: `scripts/audit-workspace.mjs`.

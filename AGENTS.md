@@ -27,6 +27,9 @@ npx codegraphy dependencies sql:hr_pkg.sync_emp
 npm run audit:all
 npm run audit:json
 npm run audit:strict
+npm run verify:tree
+npm run diagnose:preview
+npm test
 npm run validate
 ```
 
@@ -136,3 +139,15 @@ Magik (`magik:` ids):
 - `examples/syntax-errors/` — intentional SQL and Magik syntax errors with partial recovery
 
 Static counterparts such as `hr_pkg.pkb`, `catalog_pkg.pkb`, `geom_t.tpb`, and `poste_eletrico.magik` are the high-confidence path: query the graph, then open the reported slice.
+
+## Source tree and repair
+
+```bash
+npm run verify:tree
+npm run verify:tree:json
+npm run diagnose
+npm run diagnose:preview
+npm test
+```
+
+Use `scripts/verify-source-tree.mjs` to confirm the Magik `product.def -> module.def -> exemplar -> method` tree and the SQL dialect/package/routine tree. Use `scripts/diagnose-and-fix.mjs --fix-preview` before trusting a repaired file. Do not apply `--in-place` unless the user asked for it.

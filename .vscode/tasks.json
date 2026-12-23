@@ -60,6 +60,25 @@
       "command": "npm run validate",
       "group": "test",
       "problemMatcher": []
+    },
+    {
+      "label": "CodeGraphy: Source Tree Verification",
+      "type": "shell",
+      "command": "npm run verify:tree",
+      "problemMatcher": []
+    },
+    {
+      "label": "CodeGraphy: Error Diagnostics & Fix Preview",
+      "type": "shell",
+      "command": "npm run diagnose:preview",
+      "problemMatcher": []
+    },
+    {
+      "label": "CodeGraphy: Automated Tests",
+      "type": "shell",
+      "command": "npm test",
+      "group": "test",
+      "problemMatcher": []
     }
   ]
 }
